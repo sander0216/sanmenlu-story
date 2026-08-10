@@ -1,6 +1,7 @@
 # 三门路物语 · Sanmenlu Story
 
 **🎮 在线试玩：<https://sander0216.github.io/sanmenlu-story/>**（无需安装，打开即玩）
+**🏗 系统架构图：<https://sander0216.github.io/sanmenlu-story/architecture.html>**（分层架构 / 数据流 / LLM 策略 / 技术选型 / 演进路线）
 
 一个致敬《星露谷物语》的大厂人生模拟 demo：把鹈鹕镇换成新江湾的大厂园区，
 把「背台词的 NPC」换成**本地 agent 大脑驱动的同事**——他们有自己的日程、需求值、
@@ -92,6 +93,7 @@ python3 -m http.server 8000   # 打开 http://localhost:8000
 
 ```
 index.html        入口 + UI 骨架
+architecture.html 系统架构图（单文件 H5：分层/数据流/LLM 策略/选型/路线）
 css/style.css
 js/core.js        全局状态与工具
 js/map.js         程序化园区地图（老板间/会议室/工位/食堂/闸机/班车站）

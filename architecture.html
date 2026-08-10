@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三门路物语 · 系统架构与技术选型</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #221d16; color: #ece7db;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    display: flex; justify-content: center; padding: 40px 16px 80px;
+  }
+  .page { width: 1080px; max-width: 100%; }
+
+  /* ---------- 标题 ---------- */
+  h1 { color: #ffd54f; letter-spacing: 3px; font-size: 30px; }
+  .sub { color: #a89a82; margin: 8px 0 6px; font-size: 14px; line-height: 1.7; }
+  .legend { display: flex; gap: 10px; margin: 14px 0 34px; font-size: 12px; }
+  .tag { border-radius: 20px; padding: 3px 12px; border: 1px solid; }
+  .tag.now { color: #8ee08e; border-color: #3f7d44; background: rgba(63,125,68,.15); }
+  .tag.ideal { color: #b39ddb; border-color: #6b5a9e; background: rgba(107,90,158,.15); }
+  .tag.swap { color: #9fd3e8; border-color: #3a6ea5; background: rgba(58,110,165,.15); }
+
+  h2 {
+    color: #ffd54f; font-size: 19px; margin: 46px 0 6px;
+    padding-left: 12px; border-left: 4px solid #f2b134;
+  }
+  .h2sub { color: #a89a82; font-size: 13px; margin-bottom: 18px; }
+
+  /* ---------- 分层架构 ---------- */
+  .band {
+    border: 2px solid #4d4032; border-radius: 14px; padding: 14px 16px 16px;
+    margin-bottom: 0; background: #292217; position: relative;
+  }
+  .band.ideal-band { border-style: dashed; border-color: #6b5a9e; background: #262030; }
+  .band-title { font-size: 14px; font-weight: bold; color: #f2ecdd; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .band-title .tag { font-size: 11px; font-weight: normal; }
+  .boxes { display: grid; gap: 10px; }
+  .cols3 { grid-template-columns: 1fr 1fr 1fr; }
+  .cols4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .cols2 { grid-template-columns: 1fr 1fr; }
+  .box {
+    background: #322a1e; border: 1px solid #6b5a41; border-radius: 10px;
+    padding: 10px 12px; font-size: 12px; line-height: 1.6;
+  }
+  .ideal-band .box { background: #2e2740; border-color: #6b5a9e; }
+  .box b { color: #ffd54f; display: block; font-size: 13px; margin-bottom: 3px; }
+  .ideal-band .box b { color: #b39ddb; }
+  .box .file { color: #9fd3e8; font-family: Menlo, monospace; font-size: 11px; }
+  .box ul { list-style: none; margin-top: 2px; }
+  .box li { color: #c9c0ab; padding-left: 12px; position: relative; }
+  .box li::before { content: "·"; position: absolute; left: 2px; color: #8a6f52; }
+  .box.hero { border-color: #f2b134; box-shadow: 0 0 0 1px #f2b134 inset; }
+
+  .flow-arrow {
+    text-align: center; color: #8a6f52; font-size: 13px; padding: 6px 0;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .flow-arrow .lbl { color: #a89a82; font-size: 12px; }
+  .flow-arrow .down { color: #f2b134; font-size: 16px; }
+
+  /* ---------- 记忆数据流环 ---------- */
+  .loop { display: flex; align-items: stretch; gap: 0; margin-top: 6px; }
+  .loop .node {
+    flex: 1; background: #322a1e; border: 1px solid #6b5a41; border-radius: 10px;
+    padding: 12px 10px; font-size: 12px; text-align: center; line-height: 1.55;
+  }
+  .loop .node b { display: block; color: #ffd54f; margin-bottom: 4px; font-size: 13px; }
+  .loop .node small { color: #a89a82; }
+  .loop .arr { display: flex; align-items: center; color: #f2b134; padding: 0 8px; font-size: 18px; }
+  .loopback {
+    margin: 6px 60px 0; height: 30px;
+    border: 2px dashed #8a6f52; border-top: none; border-radius: 0 0 16px 16px; position: relative;
+  }
+  .loopback::before {
+    content: "↺ 记忆改变行为与对话，行为再产生新记忆 —— 内容自循环";
+    position: absolute; left: 50%; transform: translateX(-50%); top: 8px;
+    background: #221d16; padding: 0 14px; color: #a89a82; font-size: 12px;
+  }
+  .loopback::after {
+    content: "▲"; position: absolute; left: -7px; top: -12px; color: #f2b134; font-size: 12px;
+  }
+
+  /* ---------- LLM 策略卡 ---------- */
+  .strat { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .strat .box b { font-size: 13px; }
+  .strat .freq { display: inline-block; margin-top: 6px; font-size: 11px; border-radius: 10px; padding: 1px 8px; }
+  .f0 { background: rgba(63,125,68,.2); color: #8ee08e; }
+  .f1 { background: rgba(58,110,165,.2); color: #9fd3e8; }
+  .f2 { background: rgba(192,93,124,.2); color: #f0a8b8; }
+  .fallback {
+    margin-top: 10px; border: 2px dashed #c0885a; border-radius: 10px; padding: 10px 14px;
+    font-size: 12px; color: #e8c88f; background: rgba(192,136,90,.08); line-height: 1.6;
+  }
+
+  /* ---------- 技术选型表 ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid #4d4032; padding: 9px 12px; text-align: left; line-height: 1.55; vertical-align: top; }
+  th { background: #322a1e; color: #ffd54f; font-size: 13px; white-space: nowrap; }
+  td:first-child { color: #f2ecdd; font-weight: bold; white-space: nowrap; }
+  td { color: #c9c0ab; }
+  td .now-t { color: #8ee08e; }
+  td .ideal-t { color: #b39ddb; }
+  tr:nth-child(even) td { background: #262017; }
+
+  /* ---------- 演进路线 ---------- */
+  .road { display: flex; gap: 0; align-items: stretch; }
+  .stage {
+    flex: 1; background: #322a1e; border: 1px solid #6b5a41; border-radius: 12px;
+    padding: 14px 16px; font-size: 12px; line-height: 1.7;
+  }
+  .stage.cur { border-color: #3f7d44; box-shadow: 0 0 0 1px #3f7d44 inset; }
+  .stage b { display: block; color: #ffd54f; font-size: 14px; margin-bottom: 4px; }
+  .stage .st { font-size: 11px; margin-bottom: 6px; display: inline-block; }
+  .road .arr { display: flex; align-items: center; padding: 0 10px; color: #f2b134; font-size: 20px; }
+
+  .foot { margin-top: 50px; color: #7d7159; font-size: 12px; text-align: center; line-height: 1.8; }
+  .foot a { color: #9fd3e8; }
+
+  @media (max-width: 860px) {
+    .cols3, .cols4, .cols2, .strat { grid-template-columns: 1fr; }
+    .loop { flex-direction: column; }
+    .loop .arr { justify-content: center; transform: rotate(90deg); padding: 4px 0; }
+    .road { flex-direction: column; }
+    .road .arr { justify-content: center; transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>三门路物语 · 系统架构</h1>
+  <div class="sub">
+    Agent NPC 驱动的大厂人生模拟 —— 核心命题：<b style="color:#ffd54f">NPC 从「内容消耗品」变成「内容生成器」</b>。<br>
+    设计原则：行为层用代码保证可控与零成本，表达层留给 LLM 换取自由度；mock 引擎不是临时方案，而是永久的降级层。
+  </div>
+  <div class="legend">
+    <span class="tag now">✅ 现有（demo 已实现）</span>
+    <span class="tag ideal">🔮 理想形态（规模化 / 接入 LLM 后）</span>
+    <span class="tag swap">⇄ 可插拔替换点</span>
+  </div>
+
+  <!-- ================= 分层架构 ================= -->
+  <h2>一、系统分层架构</h2>
+  <div class="h2sub">自上而下：玩家看到的 → 世界如何运转 → 智能从哪来 → （理想形态）服务端与数据</div>
+
+  <div class="band">
+    <div class="band-title">🖥 客户端 · Game Client <span class="tag now">✅ 纯前端零依赖</span></div>
+    <div class="boxes cols3">
+      <div class="box">
+        <b>渲染层</b>
+        <span class="file">sprites.js · main.js</span>
+        <ul>
+          <li>程序化像素画（零素材）</li>
+          <li>四向小人 / 地板纹理 / 家具</li>
+          <li>日光系统：黄昏 → 夜幕 + 灯光挖洞</li>
+          <li>粒子（蒸汽）/ 飘字 / 头顶气泡</li>
+        </ul>
+      </div>
+      <div class="box">
+        <b>UI / 交互层</b>
+        <span class="file">ui.js · guide.js · chat.js(UI)</span>
+        <ul>
+          <li>目标卡 + 世界内箭头指引</li>
+          <li>chatbot 聊天窗（打字机/快捷回复）</li>
+          <li>🧠 大脑面板 / 🛰 全员动向（可解释性）</li>
+          <li>HUD / toast / 日结面板</li>
+        </ul>
+      </div>
+      <div class="box">
+        <b>游戏系统层</b>
+        <span class="file">quests.js · player.js · map.js · path.js</span>
+        <ul>
+          <li>任务系统（code / coffee / notify）</li>
+          <li>绩效经济 + 好感系统</li>
+          <li>时间与日程事件调度（站会/评审）</li>
+          <li>网格地图 + BFS 寻路</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-arrow"><span class="down">▼</span><span class="lbl">世界状态 / 玩家动作</span><span class="down">▼</span></div>
+
+  <div class="band">
+    <div class="band-title">🧠 Agent 运行时（每个 NPC 一个实例）<span class="tag now">✅ demo 核心</span></div>
+    <div class="boxes cols3">
+      <div class="box hero">
+        <b>分层决策</b>
+        <span class="file">brain.js · npcs.js</span>
+        <ul>
+          <li><b style="display:inline;color:#e8c88f">L1 日程硬约束</b>：站会/评审/下班点，直接接管（提前 8 分钟动身）</li>
+          <li><b style="display:inline;color:#e8c88f">L2 生理调度</b>：午饭窗口 × 饥饿阈值 ×「吃货系数」</li>
+          <li><b style="display:inline;color:#e8c88f">L3 效用自主</b>：卷代码/咖啡/摸鱼/唠嗑/接水，需求值打分 + 人设加权 + 噪声</li>
+        </ul>
+      </div>
+      <div class="box hero">
+        <b>记忆流 Memory Stream</b>
+        <span class="file">brain.js</span>
+        <ul>
+          <li>事件 = {时间戳, 文本, 重要度, 类型}</li>
+          <li>容量 40 · 低重要度淘汰</li>
+          <li>过夜遗忘：仅重要度 ≥3 带到明天</li>
+          <li>来源：会议 / 琐事 / 玩家每次社交动作</li>
+        </ul>
+      </div>
+      <div class="box hero">
+        <b>社交传播（八卦网络）</b>
+        <span class="file">brain.js exchangeGossip</span>
+        <ul>
+          <li>NPC 相遇唠嗑 → 交换重要度 ≥2 的记忆</li>
+          <li>传闻带来源人名，跨 agent 扩散</li>
+          <li>玩家的行为以叙事形式回流（翘会→被记住→变八卦）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-arrow"><span class="down">▼</span><span class="lbl">人设 + 需求值 + 记忆流 = 表达层的现成上下文</span><span class="down">▼</span></div>
+
+  <div class="band">
+    <div class="band-title">💬 表达层 · Dialogue <span class="tag swap">⇄ 可插拔替换点</span></div>
+    <div class="boxes cols2">
+      <div class="box">
+        <b>意图识别 Mock 引擎 <span class="tag now" style="font-size:10px">✅ 现有</span></b>
+        <span class="file">chat.js Chat.handle()</span>
+        <ul>
+          <li>~20 种意图正则（接需求/交付/问路/八卦/薪资…）</li>
+          <li>回复 = 人设口头禅 × 当前状态 × 记忆引用</li>
+          <li>回复引用记忆时 UI 显示「🧠 检索记忆」标签</li>
+          <li><b style="display:inline;color:#e8c88f">双重身份：demo 的主引擎 = 未来的降级层</b></li>
+        </ul>
+      </div>
+      <div class="box" style="border-style:dashed;border-color:#6b5a9e;background:#2e2740">
+        <b style="color:#b39ddb">LLM 表达层 <span class="tag ideal" style="font-size:10px">🔮 理想</span></b>
+        <span class="file">claude-sonnet（对话）/ claude-haiku（摘要）</span>
+        <ul>
+          <li>Prompt = 人设卡 + 需求值 + 检索记忆 + 会话历史</li>
+          <li>结构化输出：{text, mood, memory_to_write, rel_delta}</li>
+          <li>状态变更走白名单校验（防注入 / 防人设崩坏）</li>
+          <li>行为决策<b style="display:inline;color:#e8c88f">不走 LLM</b>，保持 L1-L3 代码实现</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-arrow"><span class="down">▼</span><span class="lbl">规模化后（几十个 NPC / 多玩家）才需要的部分</span><span class="down">▼</span></div>
+
+  <div class="band ideal-band">
+    <div class="band-title">☁️ 服务端 · Agent Backend <span class="tag ideal">🔮 理想形态</span></div>
+    <div class="boxes cols4">
+      <div class="box">
+        <b>Agent Orchestrator</b>
+        <ul>
+          <li>NPC 生命周期与调度</li>
+          <li>离屏区域降采样（时间块结算，不逐帧模拟）</li>
+          <li>每日反思：LLM 把琐碎记忆压缩成长期事实</li>
+        </ul>
+      </div>
+      <div class="box">
+        <b>Memory Service</b>
+        <ul>
+          <li>Embedding 向量化记忆</li>
+          <li>三因子检索：recency × importance × relevance</li>
+          <li>分层：原始事件 → 每日摘要 → 人格化长期事实</li>
+        </ul>
+      </div>
+      <div class="box">
+        <b>LLM Gateway</b>
+        <ul>
+          <li>分频路由（见下节）</li>
+          <li>Prompt 缓存 / 限流 / 预算熔断</li>
+          <li>超时 → 无缝回落 mock 引擎</li>
+        </ul>
+      </div>
+      <div class="box">
+        <b>内容安全</b>
+        <ul>
+          <li>输出结构校验（JSON Schema）</li>
+          <li>rel_delta 等数值变更设上下限</li>
+          <li>人设一致性抽检</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-arrow"><span class="down">▼</span></div>
+
+  <div class="band ideal-band">
+    <div class="band-title">🗄 数据层 <span class="tag ideal">🔮 理想形态</span></div>
+    <div class="boxes cols3">
+      <div class="box"><b>Postgres + pgvector</b><ul><li>记忆流持久化 + 向量检索</li><li>NPC 关系图谱</li></ul></div>
+      <div class="box"><b>Redis</b><ul><li>会话上下文 / LLM 响应缓存</li><li>限流计数</li></ul></div>
+      <div class="box"><b>存档服务</b><ul><li>世界快照 / 玩家进度</li><li>demo 阶段：localStorage 即可</li></ul></div>
+    </div>
+  </div>
+
+  <!-- ================= 数据流 ================= -->
+  <h2>二、核心数据流：记忆-八卦循环</h2>
+  <div class="h2sub">这条环就是「内容生成器」的引擎——玩家的每个动作都会变成世界的记忆，再以叙事形式回到玩家面前</div>
+  <div class="loop">
+    <div class="node"><b>① 世界 / 玩家事件</b>翘站会 · 送咖啡 · 会议发言 · 抢到香锅<br><small>游戏系统层产生</small></div>
+    <div class="arr">→</div>
+    <div class="node"><b>② 写入记忆流</b>打时间戳与重要度<br><small>低价值淘汰 · 过夜遗忘</small></div>
+    <div class="arr">→</div>
+    <div class="node"><b>③ 八卦交换</b>NPC 相遇唠嗑互传记忆<br><small>信息在社交网络扩散</small></div>
+    <div class="arr">→</div>
+    <div class="node"><b>④ 对话引用</b>回复取材记忆，UI 展示 🧠 标签<br><small>可解释性 = 信任感</small></div>
+    <div class="arr">→</div>
+    <div class="node"><b>⑤ 状态回写</b>好感变化 · 新任务 · 行为倾向<br><small>影响下一轮决策</small></div>
+  </div>
+  <div class="loopback"></div>
+
+  <!-- ================= LLM 策略 ================= -->
+  <h2>三、LLM 调用策略：分频 + 降级（成本与体验的取舍）</h2>
+  <div class="h2sub">不是「要不要用 LLM」，而是「哪一层、什么频率、坏了怎么办」</div>
+  <div class="strat">
+    <div class="box">
+      <b>行为决策 L1-L3</b>
+      不调用 LLM。代码实现零成本、零延迟、100% 可测（无头测试跑 3 天回归）。
+      <br><span class="freq f0">调用频率：0 · 永远本地</span>
+    </div>
+    <div class="box">
+      <b>NPC 间社交 / 每日反思</b>
+      小模型（Haiku）批量摘要：把当天记忆压缩成八卦素材与长期事实。
+      <br><span class="freq f1">调用频率：低 · 每 NPC 每天数次</span>
+    </div>
+    <div class="box">
+      <b>玩家对话</b>
+      强模型（Sonnet）+ 结构化输出。只在玩家主动搭话时触发，人数不影响成本。
+      <br><span class="freq f2">调用频率：玩家触发 · 按需</span>
+    </div>
+  </div>
+  <div class="fallback">
+    🛟 <b>降级链路：</b>LLM 超时 / 失败 / 预算熔断 → 无缝回落到本地 mock 意图引擎（即当前 demo 的对话系统）。
+    玩家感知为「NPC 今天话少一点」，而不是报错——<b>这就是 demo 先做 mock 的架构理由：mock 是产品的一部分，不是脚手架。</b>
+  </div>
+
+  <!-- ================= 技术选型 ================= -->
+  <h2>四、技术选型对照</h2>
+  <div class="h2sub">demo 选型服务于「验证命题 + 零门槛传播」，理想选型服务于「规模化 + 可运营」</div>
+  <table>
+    <tr><th>模块</th><th>当前 demo ✅</th><th>理想形态 🔮</th><th>选型理由</th></tr>
+    <tr>
+      <td>渲染 / 引擎</td>
+      <td><span class="now-t">Canvas 2D + 程序化像素画</span></td>
+      <td><span class="ideal-t">Phaser 3（留在 Web）或 Godot（跨端）</span></td>
+      <td>demo 阶段零依赖、发链接即玩；美术全代码生成本身是展示点。规模化后需要动画管线与资源系统再上引擎，渲染层已抽象、agent 层可原样迁移。</td>
+    </tr>
+    <tr>
+      <td>语言</td>
+      <td><span class="now-t">原生 JavaScript（无构建）</span></td>
+      <td><span class="ideal-t">TypeScript + Vite</span></td>
+      <td>demo 双击即玩不需要工具链；多人协作与重构期类型是刚需。</td>
+    </tr>
+    <tr>
+      <td>Agent 行为</td>
+      <td><span class="now-t">效用打分 + 状态机（本地）</span></td>
+      <td><span class="ideal-t">保留代码实现，LLM 仅生成低频「今日计划」</span></td>
+      <td>行为要可控可测可回归；LLM 进入行为层会带来延迟、成本与不可复现。</td>
+    </tr>
+    <tr>
+      <td>对话</td>
+      <td><span class="now-t">正则意图 + 模板 mock</span></td>
+      <td><span class="ideal-t">Claude API（Sonnet 对话 / Haiku 摘要）+ 结构化输出</span></td>
+      <td>表达层是 LLM 收益最大的位置；mock 保留为降级层，双引擎互为兜底。</td>
+    </tr>
+    <tr>
+      <td>记忆检索</td>
+      <td><span class="now-t">最近 N 条 × 重要度启发式</span></td>
+      <td><span class="ideal-t">Embedding + recency × importance × relevance 三因子</span></td>
+      <td>Generative Agents 验证过的检索公式；demo 数据量小，启发式已够用且零成本。</td>
+    </tr>
+    <tr>
+      <td>后端</td>
+      <td><span class="now-t">无（纯静态）</span></td>
+      <td><span class="ideal-t">Node / Edge Functions + WebSocket</span></td>
+      <td>API Key 不能进前端；多玩家与离屏模拟需要权威世界状态。</td>
+    </tr>
+    <tr>
+      <td>数据</td>
+      <td><span class="now-t">内存（会话级）</span></td>
+      <td><span class="ideal-t">Postgres + pgvector · Redis 缓存</span></td>
+      <td>记忆要持久化与向量检索；Redis 扛会话上下文与限流。</td>
+    </tr>
+    <tr>
+      <td>测试</td>
+      <td><span class="now-t">无头冒烟：Proxy 桩 DOM，全速跑 3 个工作日</span></td>
+      <td><span class="ideal-t">+ Playwright E2E · LLM 输出契约测试 · 人设一致性评测</span></td>
+      <td>agent 系统最怕行为回归静默劣化；LLM 接入后要测「说的对不对」而不只是「跑没跑通」。</td>
+    </tr>
+    <tr>
+      <td>部署</td>
+      <td><span class="now-t">GitHub Pages（静态）</span></td>
+      <td><span class="ideal-t">Pages（前端）+ Serverless（Agent 服务）</span></td>
+      <td>demo 免运维零成本；服务端按调用付费与 LLM 成本模型一致。</td>
+    </tr>
+  </table>
+
+  <!-- ================= 演进路线 ================= -->
+  <h2>五、演进路线</h2>
+  <div class="h2sub">每一阶段都是可独立交付的完整体验，不做「等全部做完才能玩」的大跃进</div>
+  <div class="road">
+    <div class="stage cur">
+      <b>v0 · 命题验证</b>
+      <span class="st tag now">✅ 当前</span>
+      纯前端 + 本地 agent 大脑。分层决策、记忆流、八卦传播、可解释面板、mock 对话、引导链全部闭环。
+    </div>
+    <div class="arr">→</div>
+    <div class="stage">
+      <b>v1 · LLM 表达层</b>
+      <span class="st tag ideal">🔮 下一步</span>
+      接 Claude API：对话自由化 + 每日反思摘要；结构化输出与白名单校验；mock 转为降级层；轻后端代理 Key。
+    </div>
+    <div class="arr">→</div>
+    <div class="stage">
+      <b>v2 · 活的园区</b>
+      <span class="st tag ideal">🔮 规模化</span>
+      NPC 互相之间也有关系图谱；事件系统（裁员传闻/晋升答辩）给八卦网络投放大新闻；玩家行为画像聚合成结局分支；离屏降采样支撑几十个 agent。
+    </div>
+  </div>
+
+  <div class="foot">
+    三门路物语 · Sanmenlu Story —— 架构图（单文件 H5，与 demo 同仓库）<br>
+    <a href="https://github.com/sander0216/sanmenlu-story">GitHub 仓库</a> ·
+    <a href="https://sander0216.github.io/sanmenlu-story/">在线试玩</a> ·
+    详细论述见 <a href="https://github.com/sander0216/sanmenlu-story/blob/main/PITCH.md">PITCH.md</a>
+  </div>
+</div>
+</body>
+</html>
