@@ -90,8 +90,9 @@ const EVENTS = [
   },
 ];
 
+/* 提前 8 分钟动身去开会（走路需要时间，agent 得像真人一样留出通勤余量） */
 function eventFor(npcId) {
-  return EVENTS.find(ev => G.min >= ev.start && G.min < ev.end && ev.att.includes(npcId)) || null;
+  return EVENTS.find(ev => G.min >= ev.start - 8 && G.min < ev.end && ev.att.includes(npcId)) || null;
 }
 
 const FOOD_LINES = [

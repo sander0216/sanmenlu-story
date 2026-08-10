@@ -11,6 +11,39 @@
 > 🎤 用于面试讲解？看 [PITCH.md](PITCH.md)：电梯陈述、设计推导、agent 架构、
 > 3 分钟演示脚本和追问预案。
 
+## 截图
+
+**10:00 晨会站会**——没有任何剧本：每个 agent 到点自己起身、提前几分钟动身走进会议室；散会后每人带走两条会议记忆，成为下午八卦传播的素材。
+
+![10:00 站会，全员 agent 自主到会](screenshots/standup.png)
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="screenshots/chat.png" alt="chatbot 自由对话">
+      <br><sub><b>💬 Chatbot 式对话</b>：自由打字 + 快捷回复。NPC 回复引用自己的记忆时，会显示「🧠 检索记忆」标签（agent 可解释性）。</sub>
+    </td>
+    <td width="50%">
+      <img src="screenshots/brain.png" alt="NPC 大脑面板">
+      <br><sub><b>🧠 大脑面板（Q 键）</b>：李工的当前目标、四项需求值和记忆流——中午吃了什么、站会上听到了什么，全部实时可查。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="screenshots/god.png" alt="全员动向面板">
+      <br><sub><b>🛰 全员动向（G 键）</b>：multi-agent 上帝视角——有人在修 Bug、有人摸鱼、有人找人唠嗑，每个 agent 独立决策。</sub>
+    </td>
+    <td width="50%">
+      <img src="screenshots/lunch.png" alt="食堂午高峰">
+      <br><sub><b>🍛 午高峰群像</b>：11:30 饥饿值驱动全员涌向食堂，「吃货系数」高的李工永远冲在第一个。</sub>
+    </td>
+  </tr>
+</table>
+
+**夜幕降临**——黄昏渐变到夜色，工位灯光次第亮起；躺平的同事早就跑路了，只剩卷王小陈还在工位上「疯狂输出」。
+
+![夜晚灯光与加班的卷王](screenshots/night.png)
+
 ## 怎么玩
 
 直接双击 `index.html` 用浏览器打开（Chrome / Edge / Safari 均可），或：
@@ -72,7 +105,9 @@ js/quests.js      需求（任务）系统
 js/player.js      玩家：移动 / 打卡 / 写代码 / 班车下班
 js/ui.js          HUD / 目标卡 / 大脑面板 / 全员动向 / 日结
 js/main.js        主循环 / 时间 / 会议调度 / 渲染（灯光/黄昏/粒子/指引标记）
+js/shots.js       截图辅助（?shot=场景 快进摆镜头，配合无头 Chrome 出图）
 tests/smoke.js    无头冒烟测试
+screenshots/      README 截图（无头 Chrome 从真实运行画面截取）
 PITCH.md          面试讲解材料
 ```
 
