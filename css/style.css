@@ -1,0 +1,149 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: #221d16; color: #ece7db; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+body { display: flex; justify-content: center; padding: 14px 0; }
+
+#wrap { width: 960px; }
+
+#topbar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.chip {
+  background: #32291f; border: 1px solid #4d4032; border-radius: 6px;
+  padding: 4px 10px; font-size: 13px; white-space: nowrap;
+}
+.chip.energy { display: inline-flex; align-items: center; gap: 6px; }
+.chip .bar { display: inline-block; width: 90px; height: 10px; background: #1a150f; border-radius: 5px; overflow: hidden; vertical-align: middle; }
+.chip .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg,#f2b134,#8ee08e); transition: width .2s; }
+.chip.quests { flex: 1; overflow: hidden; text-overflow: ellipsis; color: #ffd54f; }
+
+#stage { position: relative; width: 960px; height: 600px; }
+canvas#game { display: block; background: #17130d; border: 2px solid #4d4032; border-radius: 4px; image-rendering: pixelated; }
+
+#footbar { margin-top: 8px; font-size: 12px; color: #8d8271; text-align: center; }
+
+/* ---------- 目标卡片 ---------- */
+#objective {
+  position: absolute; left: 10px; top: 10px; max-width: 300px;
+  background: rgba(28,22,15,.92); border: 2px solid #6b5a41; border-radius: 10px;
+  padding: 8px 12px; font-size: 13px; line-height: 1.5;
+  box-shadow: 0 3px 12px rgba(0,0,0,.4);
+}
+#objective .ob-title { color: #ffd54f; font-weight: bold; font-size: 12px; margin-bottom: 2px; }
+#ob-text { color: #f2ecdd; }
+#ob-next { color: #a89a82; font-size: 11px; margin-top: 4px; }
+
+/* ---------- 大脑面板 ---------- */
+#brainpanel {
+  position: absolute; right: 10px; top: 10px; width: 268px;
+  background: rgba(24,19,12,.94); border: 2px solid #6b5a41; border-radius: 10px;
+  padding: 12px 14px; font-size: 12px; line-height: 1.55;
+  max-height: 460px; overflow-y: auto;
+}
+#brainpanel h3 { font-size: 14px; color: #ffd54f; margin-bottom: 6px; }
+#brainpanel .goal { color: #9fd3e8; margin-bottom: 8px; }
+#brainpanel .need { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+#brainpanel .need label { width: 44px; color: #b3a68e; }
+#brainpanel .need .nbar { flex: 1; height: 8px; background: #14100a; border-radius: 4px; overflow: hidden; }
+#brainpanel .need .nbar i { display: block; height: 100%; }
+#brainpanel .rel { margin: 8px 0; color: #f0a8b8; }
+#brainpanel .mems { margin-top: 6px; border-top: 1px dashed #4d4032; padding-top: 6px; }
+#brainpanel .mems .m { color: #d5cdba; margin: 3px 0; }
+#brainpanel .mems .m .t { color: #7d7159; font-size: 11px; margin-right: 4px; }
+#brainpanel .mems .m.gossip { color: #e8c88f; }
+#brainpanel .tip { color: #7d7159; margin-top: 8px; font-size: 11px; }
+
+/* ---------- 全员动向面板 ---------- */
+#godpanel {
+  position: absolute; left: 10px; bottom: 10px; width: 320px;
+  background: rgba(24,19,12,.94); border: 2px solid #6b5a41; border-radius: 10px;
+  padding: 10px 12px; font-size: 12px; line-height: 1.6;
+}
+#godpanel h3 { font-size: 13px; color: #ffd54f; margin-bottom: 4px; }
+#godpanel .row { display: flex; gap: 6px; align-items: center; }
+#godpanel .row .nm { width: 52px; color: #f2ecdd; }
+#godpanel .row .tt { width: 62px; color: #8d8271; font-size: 11px; }
+#godpanel .row .act { flex: 1; color: #9fd3e8; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* ---------- Chatbot 聊天窗 ---------- */
+#chat {
+  position: absolute; right: 8px; top: 8px; bottom: 8px; width: 330px;
+  background: rgba(22,18,12,.97); border: 2px solid #6b5a41; border-radius: 12px;
+  display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0,0,0,.55);
+}
+#chat-head {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: #322a1e; border-bottom: 1px solid #4d4032;
+}
+#chat-avatar { width: 36px; height: 36px; border-radius: 8px; image-rendering: pixelated; border: 1px solid #6b5a41; }
+.chat-meta { flex: 1; min-width: 0; }
+#chat-name { font-weight: bold; font-size: 14px; color: #ffd54f; }
+#chat-status { font-size: 11px; color: #a89a82; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#chat-close { background: none; border: none; color: #a89a82; font-size: 16px; cursor: pointer; padding: 4px; }
+#chat-close:hover { color: #fff; }
+
+#chat-log { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+.msg { display: flex; flex-direction: column; max-width: 85%; }
+.msg.npc { align-self: flex-start; align-items: flex-start; }
+.msg.me { align-self: flex-end; align-items: flex-end; }
+.msg .bub {
+  padding: 7px 11px; border-radius: 10px; font-size: 13px; line-height: 1.55; word-break: break-word;
+}
+.msg.npc .bub { background: #f2ecdd; color: #2b241a; border-top-left-radius: 3px; }
+.msg.me .bub { background: #95ec69; color: #1d2b16; border-top-right-radius: 3px; }
+.msg .bub.dots { color: #7d7159; background: #3a3226; }
+.msg .memtag {
+  margin-top: 3px; font-size: 10px; color: #c9a25a;
+  background: rgba(201,162,90,.12); border: 1px dashed rgba(201,162,90,.4);
+  border-radius: 6px; padding: 2px 6px; max-width: 100%;
+}
+
+#chat-chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 10px 4px; border-top: 1px solid #4d4032; }
+#chat-chips button {
+  background: #3d3323; color: #f2ecdd; border: 1px solid #6b5a41; border-radius: 14px;
+  padding: 4px 10px; font-size: 12px; cursor: pointer;
+}
+#chat-chips button:hover { background: #55462e; }
+
+#chat-inputrow { display: flex; gap: 6px; padding: 8px 10px 10px; }
+#chat-input {
+  flex: 1; background: #171209; color: #f2ecdd; border: 1px solid #6b5a41; border-radius: 8px;
+  padding: 8px 10px; font-size: 13px; outline: none;
+}
+#chat-input:focus { border-color: #c9a25a; }
+#chat-send {
+  background: #f2b134; color: #2b241a; font-weight: bold; border: none; border-radius: 8px;
+  padding: 0 14px; cursor: pointer; font-size: 13px;
+}
+#chat-send:hover { background: #ffd54f; }
+
+/* ---------- Toast ---------- */
+#toasts { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; z-index: 5; }
+#toasts .toast {
+  background: rgba(26,20,12,.93); border: 1px solid #6b5a41; border-radius: 8px;
+  padding: 6px 14px; font-size: 13px; animation: pop .18s ease-out;
+}
+@keyframes pop { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.toast.fade { transition: opacity .5s; opacity: 0; }
+
+/* ---------- 全屏遮罩 ---------- */
+#overlay, #dayend {
+  position: absolute; inset: 0; background: rgba(15,11,6,.88);
+  display: flex; align-items: center; justify-content: center; border-radius: 4px; z-index: 10;
+}
+#overlay .panel, #dayend .panel {
+  width: 620px; background: #2b2418; border: 2px solid #6b5a41; border-radius: 12px;
+  padding: 28px 32px; line-height: 1.8; font-size: 14px;
+}
+#overlay h1, #dayend h1 { color: #ffd54f; margin-bottom: 4px; letter-spacing: 2px; }
+#overlay .sub { color: #a89a82; font-size: 12px; margin-bottom: 14px; }
+#overlay ul { margin: 12px 0 18px 20px; }
+#overlay li { margin: 4px 0; }
+#overlay button, #dayend button {
+  background: #f2b134; color: #2b241a; font-weight: bold; border: none; border-radius: 8px;
+  padding: 10px 22px; font-size: 15px; cursor: pointer;
+}
+#overlay button:hover, #dayend button:hover { background: #ffd54f; }
+#de-stats { margin: 14px 0 20px; }
+#de-stats .row { margin: 6px 0; }
+#de-stats .hl { color: #ffd54f; font-weight: bold; }
+
+.hidden { display: none !important; }

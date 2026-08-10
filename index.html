@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三门路物语 · Sanmenlu Story</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="wrap">
+  <div id="topbar">
+    <span class="chip" id="tb-day">Day 1</span>
+    <span class="chip" id="tb-clock">08:50</span>
+    <span class="chip" id="tb-kpi">绩效 0</span>
+    <span class="chip energy">⚡<span class="bar"><i id="tb-energy"></i></span></span>
+    <span class="chip" id="tb-speed">▶ x1（F 加速）</span>
+    <span class="chip quests" id="tb-quests">📌 暂无任务</span>
+  </div>
+
+  <div id="stage">
+    <canvas id="game" width="960" height="600"></canvas>
+
+    <!-- 当前目标卡片 -->
+    <div id="objective">
+      <div class="ob-title">🎯 当前目标</div>
+      <div id="ob-text">——</div>
+      <div id="ob-next"></div>
+    </div>
+
+    <!-- NPC 大脑面板（Q / 点击 NPC） -->
+    <div id="brainpanel" class="hidden"></div>
+
+    <!-- 全员动向面板（G） -->
+    <div id="godpanel" class="hidden"></div>
+
+    <!-- Chatbot 聊天窗 -->
+    <div id="chat" class="hidden">
+      <div id="chat-head">
+        <canvas id="chat-avatar" width="36" height="36"></canvas>
+        <div class="chat-meta">
+          <div id="chat-name"></div>
+          <div id="chat-status"></div>
+        </div>
+        <button id="chat-close">✕</button>
+      </div>
+      <div id="chat-log"></div>
+      <div id="chat-chips"></div>
+      <div id="chat-inputrow">
+        <input id="chat-input" placeholder="随便聊点什么…（回车发送，Esc 关闭）" maxlength="60" autocomplete="off">
+        <button id="chat-send">发送</button>
+      </div>
+    </div>
+
+    <div id="toasts"></div>
+
+    <div id="overlay">
+      <div class="panel">
+        <h1>三门路物语</h1>
+        <p class="sub">Sanmenlu Story · 一个 NPC 全是「智能体」的大厂人生模拟 demo</p>
+        <p>你是刚入职新江湾某大厂的<b>「新同学」</b>。这里的同事不是背台词的 NPC——<br>
+        他们有自己的<b>日程、需求值、记忆和八卦网络</b>：会自己决定去卷、去续命、去摸鱼、去抢饭、几点跑路。</p>
+        <ul>
+          <li>🚶 <b>WASD / 方向键</b> 移动，<b>E</b> 互动 —— 左上角始终有<b>当前目标指引</b></li>
+          <li>💬 走近同事按 <b>E</b>：像聊微信一样<b>自由打字对话</b>，TA 会引用自己的记忆回复你</li>
+          <li>🧠 <b>Q</b> 看单个同事的大脑（目标/需求值/记忆流），<b>G</b> 看全员动向</li>
+          <li>⏩ <b>F</b> 时间加速；跟着左上角目标走就不会迷路</li>
+        </ul>
+        <button id="btn-start">上班打卡 →</button>
+      </div>
+    </div>
+
+    <div id="dayend" class="hidden">
+      <div class="panel">
+        <h1>今日下班 🌙</h1>
+        <div id="de-stats"></div>
+        <button id="btn-nextday">明天继续卷 →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="footbar">三门路物语 demo · NPC 由本地 agent 大脑驱动（分层决策 + 记忆流 + 八卦传播）· 对话回复为本地 mock，架构已预留 LLM 接入点</div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/map.js"></script>
+<script src="js/path.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/brain.js"></script>
+<script src="js/quests.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/npcs.js"></script>
+<script src="js/player.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
